@@ -30,9 +30,12 @@ The app makes no cross-origin requests; everything is served from this folder.
   - Multi-character words go one character at a time.
 - **Stroke names:** the `SN` map in `index.html` is written by hand. Hanzi Writer has no stroke-type data. Each character's count matches its data file (checked). Keep them in sync when adding characters.
 - **Speech:** uses `speechSynthesis` (zh-CN / en-US / my-MM). iOS needs one tap before speech works; a pointerdown handler unlocks it. There is a Voice on/off toggle, saved in localStorage. The iPad probably has no Burmese voice.
+  - `bestVoice(code)` ranks the installed voices instead of leaving the choice to the device (which picks its basic compact voice): exact language match first, then Premium > Enhanced/neural, a short list of good-sounding names, and penalties for macOS novelty and Eloquence voices and for Siri voices (listed on some iOS versions but may not speak from a web page). Cantonese (zh-HK) is never used for Chinese. Offline, network-only voices are skipped.
+  - For better voices, download them on the iPad: Settings → Accessibility → Spoken Content → Voices (Chinese (China mainland) and English, an Enhanced or Premium one). Turning Voice off and on shows which voice the app picked.
+  - Speaking speed: 0.85 for the Chinese demo and stroke names, 0.9 for "Say it".
 - **Palm rejection:** after the first Pencil event, touch input is ignored on the canvas.
 - **Progress:** finished items are saved in localStorage key `tracer.done`, and stars are based on mistakes.
-- **Offline:** `sw.js` uses stale-while-revalidate, so edits to existing files reach the iPad on the next launch after one online visit. When you add, remove or rename a file, update `FILES` in `sw.js` and bump `VERSION`.
+- **Offline:** `sw.js` uses stale-while-revalidate, revalidating with `cache: 'no-cache'` to skip GitHub Pages' 10-minute HTTP cache. After a deploy, the first online load still shows the old version and refreshes the cache; the next load shows the new one. An iPad Home Screen app may resume rather than reload, so swipe it closed to force a fresh load. When you add, remove or rename a file, update `FILES` in `sw.js` and bump `VERSION`.
 - **iPad Home Screen:** `viewport-fit=cover` with a translucent status bar, so the header and the bottom strip pad themselves with `env(safe-area-inset-*)`.
 
 ## Still to check
@@ -42,6 +45,7 @@ The app makes no cross-origin requests; everything is served from this folder.
 - The Burmese font hasn't been checked on a real iPad.
 - Baloo 2 draws ī (U+012B) with the macron offset to the right, so pinyin like yī looks odd. This is in the font itself, not the self-hosting.
 - Offline mode and Add to Home Screen haven't been tried on a real iPad yet.
+- Voice picking was tested with a simulated iPad voice list only. Check on the iPad which voices Safari actually exposes (Enhanced, Premium, Siri).
 
 ## Next steps (planned)
 

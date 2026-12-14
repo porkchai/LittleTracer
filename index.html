@@ -269,10 +269,46 @@ const SN={"一":"横","二":"横 横","三":"横 横 横","人":"撇 捺","兔":
 const PY={"横":"héng","竖":"shù","撇":"piě","捺":"nà","点":"diǎn","提":"tí","钩":"gōu","折":"zhé","弯":"wān","卧":"wò","斜":"xié"};
 const py=n=>[...n].map(c=>PY[c]||'').join(' ');
 let voiceOn=true;try{voiceOn=localStorage.getItem('tracer.voice')!=='off'}catch(e){}
-function say(text,code='zh-CN',rate=.75){
+/* Voice choice: setting only u.lang gets the device's basic voice. Rank what is installed and
+   prefer Premium/Enhanced/neural voices (on iPad: Settings > Accessibility > Spoken Content > Voices). */
+let voices=[],vcache={};
+const loadV=()=>{try{voices=speechSynthesis.getVoices();vcache={}}catch(e){}};
+if(window.speechSynthesis){loadV();try{speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){speechSynthesis.onvoiceschanged=loadV}}
+const NOVELTY=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Junior|Ralph|Fred|Kathy|Bruce|Agnes|Princess|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
+const NICE=/\b(Samantha|Ava|Allison|Susan|Zoe|Evan|Nathan|Tom|Joelle|Noelle|Tingting|Ting-Ting|Lili|Lilian|Yu-shu|Shasha|Xiaoxiao|Yunxi|Aria|Jenny|Guy)\b/i;
+function bestVoice(code){
+  if(!voices.length)loadV();
+  if(code in vcache)return vcache[code];
+  const norm=l=>(l||'').replace('_','-').toLowerCase(),want=code.toLowerCase(),base=want.split('-')[0];
+  let best=null,top=-Infinity;
+  for(const v of voices){
+    const l=norm(v.lang);
+    if(l.split('-')[0]!==base)continue;
+    if(base==='zh'&&/^zh-(hk|yue)/.test(l))continue; // Cantonese, not Mandarin
+    const id=v.name+' '+(v.voiceURI||'');
+    let s=0;
+    if(l===want)s+=100;
+    if(/premium/i.test(id))s+=40;
+    else if(/enhanced|neural|natural/i.test(id))s+=30;
+    if(NICE.test(v.name))s+=15;
+    if(NOVELTY.test(v.name))s-=60;
+    if(/siri/i.test(id))s-=10; // listed on some iOS versions but may not speak from a web page
+    if(!v.localService)s+=navigator.onLine?0:-200;
+    if(v.default)s+=2;
+    if(s>top){top=s;best=v}
+  }
+  if(voices.length)vcache[code]=best;
+  return best;
+}
+function utter(text,code,rate){
+  const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;
+  const v=bestVoice(code);if(v)u.voice=v;
+  return u;
+}
+function say(text,code='zh-CN',rate=.85){
   return new Promise(res=>{
     if(!voiceOn||!window.speechSynthesis){setTimeout(res,500);return}
-    try{const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;let t=setTimeout(res,1800);u.onend=()=>{clearTimeout(t);setTimeout(res,150)};speechSynthesis.speak(u)}catch(e){res()}
+    try{const u=utter(text,code,rate);let t=setTimeout(res,1800);u.onend=()=>{clearTimeout(t);setTimeout(res,150)};speechSynthesis.speak(u)}catch(e){res()}
   });
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -351,7 +387,9 @@ $('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
 $('#clear').onclick=()=>clearFn();
 $('#watch').onclick=()=>watchFn();
 const vb=$('#voice');const setV=()=>{vb.textContent=voiceOn?'Voice on':'Voice off';vb.setAttribute('aria-pressed',voiceOn)};setV();
-vb.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('tracer.voice',voiceOn?'on':'off')}catch(e){}if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}setV()};
+vb.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('tracer.voice',voiceOn?'on':'off')}catch(e){}if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}setV();
+  if(voiceOn){const v=window.speechSynthesis&&bestVoice({en:'en-US',zh:'zh-CN',my:'my-MM'}[lang]);const id=v?v.name+' '+(v.voiceURI||''):'',q=/premium/i.test(id)?' (Premium)':/enhanced/i.test(id)?' (Enhanced)':'';
+    tip(v?`Voice: ${v.name}${v.name.includes('(')?'':q}`:'Using the default voice')}};
 let unlocked=false;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
 document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;render()});
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
@@ -359,7 +397,7 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==
 $('#say').onclick=()=>{
   const it=item(),code={en:'en-US',zh:'zh-CN',my:'my-MM'}[lang];
   try{const vs=speechSynthesis.getVoices();if(lang==='my'&&vs.length&&!vs.some(v=>v.lang.startsWith('my'))){tip('No Burmese voice on this device');return}
-    speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it[lang]);u.lang=code;u.rate=.8;speechSynthesis.speak(u)}catch(e){tip('Speech is not available here')}
+    speechSynthesis.cancel();speechSynthesis.speak(utter(it[lang],code,.9))}catch(e){tip('Speech is not available here')}
 };
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setupBoard,250)});
 render();

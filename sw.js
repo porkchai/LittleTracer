@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION whenever you change the list below.
 // Other edits reach the iPad on their own: files are served from the cache
 // and refreshed in the background, so a change shows on the next launch.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'tracer-' + VERSION;
 const FILES = [
   './',
@@ -65,7 +65,7 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -83,7 +83,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: true }) ||
       (req.mode === 'navigate' ? await cache.match('index.html') : undefined);
-    const net = fetch(req).then(res => {
+    // no-cache: skip the browser's HTTP cache (GitHub Pages sets max-age=600) and ask the
+    // server; an unchanged file costs only a 304.
+    const net = fetch(req.url, { cache: 'no-cache' }).then(res => {
       if (res.ok) cache.put(req, res.clone());
       return res;
     }).catch(() => hit);
