@@ -2,13 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f3a99">
 <title>Little tracer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="claude:search" content="A tracing app for young children on iPad: trace English words, Chinese characters in the right stroke order with each stroke named aloud (横, 竖, 撇, 捺), Myanmar words, animal names and simple shapes with a finger or Apple Pencil. Each item shows a big picture and its name in three languages, with a faint guide to trace and stars when done. Similar to handwriting practice worksheets and kids' letter-tracing apps.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Baloo+2:wght@600;800&family=Noto+Sans+Myanmar:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#2747b8,#111a3f);--band:light-dark(#1f3a99,#0b1230);--paper:light-dark(#fffdf6,#f3efe2);--ink:#1d2340;--on:#fff;--soft:light-dark(#dfe6fb,#2a376e);--coral:#ff5a3c;--sun:#ffc93c;--leaf:#2bb673}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,7 +29,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 <body>
 
 <style>
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:var(--band)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));background:var(--band)}
 header h1{margin:0;font-size:28px;font-weight:800;line-height:1;margin-inline-end:auto;letter-spacing:.2px}
 header h1 b{color:var(--sun)}
 .seg{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
@@ -96,7 +101,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,300px) 
 </main>
 
 <style>
-.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px 14px;scrollbar-width:none}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px max(14px,env(safe-area-inset-bottom));scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .strip button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:20px;background:rgba(255,255,255,.12);position:relative}
 .strip button span{font-size:34px;line-height:1}
@@ -122,7 +127,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,300px) 
   <button class="again" id="again">Again</button><button class="nx" id="yayNext">Next ▶</button></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js"></script>
+<script src="vendor/hanzi-writer.min.js"></script>
 <script>
 {
 const D={
@@ -359,6 +364,7 @@ $('#say').onclick=()=>{
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setupBoard,250)});
 render();
 }
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

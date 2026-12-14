@@ -7,18 +7,24 @@ A tracing app for young children, used on an iPad with finger or Apple Pencil. I
 - `index.html`: the whole app (HTML, CSS and JS in one file, no build step).
 - `data/<hex codepoint>.json`: Hanzi Writer stroke data for each Chinese character in use, copied from the `hanzi-writer-data` npm package. The file name is the character's code point in hex, for example `5927.json` is 大.
 - `tracing-test-data.json`: the original test content (shapes, animals, words) with pinyin and rough Burmese romanization. The same data is inlined as `const D` in `index.html`.
+- `sw.js`: service worker for offline use. It precaches every file the app needs (listed in `FILES`), serves from the cache and refreshes it in the background.
+- `manifest.webmanifest` and `icons/`: Home Screen app metadata. `icons/icon.svg` is the source; the PNGs (192, 512, and 180 for `apple-touch-icon.png`) were rendered from it.
+- `fonts/`: self-hosted Google Fonts (OFL), with only the subsets in use: Andika latin, Baloo 2 latin and latin-ext (needed for pinyin tone marks; one variable file covers weights 600–800), Noto Sans Myanmar myanmar. `fonts/fonts.css` declares them.
+- `vendor/hanzi-writer.min.js`: Hanzi Writer 3.7.3 (MIT), copied from jsDelivr.
 
-Run it locally with `python3 -m http.server`. Opening it as `file://` breaks the `fetch()` calls for the stroke data.
+Run it locally with `python3 -m http.server` (or any static server). Opening it as `file://` breaks the `fetch()` calls for the stroke data, and the service worker only registers over http(s).
+
+The app makes no cross-origin requests; everything is served from this folder.
 
 ## How it works
 
 - **Categories:** Words, Animals, Shapes. **Languages:** ABC, 中文, မြန်မာ.
 - **English, Myanmar and shapes** use coverage-based tracing on a canvas:
-  - The guide is the text, drawn with `fillText` in Andika or Noto Sans Myanmar (Google Fonts), or an SVG path in a 200×200 viewBox for shapes.
+  - The guide is the text, drawn with `fillText` in Andika or Noto Sans Myanmar (self-hosted in `fonts/`), or an SVG path in a 200×200 viewBox for shapes.
   - The ink is drawn at the same time onto a quarter-resolution canvas.
   - Score: the item passes when at least 78% of the mask is covered and no more than 22% of the ink is outside the tolerance band (a dilated mask).
   - Shapes start at a green dot at the first `M` point of the path.
-- **Chinese** uses Hanzi Writer 3.7.3, loaded from jsDelivr. `charDataLoader` reads the files in `data/`.
+- **Chinese** uses Hanzi Writer 3.7.3, self-hosted in `vendor/`. `charDataLoader` reads the files in `data/`.
   - Demo: the app speaks the word, then the character, then animates each stroke with `animateStroke(i)` while speaking that stroke's name.
   - Quiz: `showHintAfterMisses: 1`, `leniency: 1.5`. The label shows the next stroke. On the first miss, it speaks the stroke name.
   - Multi-character words go one character at a time.
@@ -26,19 +32,22 @@ Run it locally with `python3 -m http.server`. Opening it as `file://` breaks the
 - **Speech:** uses `speechSynthesis` (zh-CN / en-US / my-MM). iOS needs one tap before speech works; a pointerdown handler unlocks it. There is a Voice on/off toggle, saved in localStorage. The iPad probably has no Burmese voice.
 - **Palm rejection:** after the first Pencil event, touch input is ignored on the canvas.
 - **Progress:** finished items are saved in localStorage key `tracer.done`, and stars are based on mistakes.
+- **Offline:** `sw.js` uses stale-while-revalidate, so edits to existing files reach the iPad on the next launch after one online visit. When you add, remove or rename a file, update `FILES` in `sw.js` and bump `VERSION`.
+- **iPad Home Screen:** `viewport-fit=cover` with a translucent status bar, so the header and the bottom strip pad themselves with `env(safe-area-inset-*)`.
 
 ## Still to check
 
 - Burmese spellings and romanization: have a native speaker confirm.
 - Hand-written stroke names for complex characters, especially 鼠 and 虎. Check them against a stroke-order dictionary.
 - The Burmese font hasn't been checked on a real iPad.
+- Baloo 2 draws ī (U+012B) with the macron offset to the right, so pinyin like yī looks odd. This is in the font itself, not the self-hosting.
+- Offline mode and Add to Home Screen haven't been tried on a real iPad yet.
 
 ## Next steps (planned)
 
-1. Make it a PWA: `manifest.webmanifest`, app icons, and a service worker that precaches `index.html`, `data/*`, the Hanzi Writer script and the fonts. Self-host the fonts and Hanzi Writer so it works fully offline.
-2. Host it on GitHub Pages (or Netlify/Cloudflare Pages). On the iPad, open it in Safari and use Share → Add to Home Screen.
-3. To add more Chinese characters: copy their JSON from `hanzi-writer-data` into `data/` (named by hex code point) and add entries to `SN`.
-4. Optional: stroke-order arrows for English letters, recorded audio clips (better than device TTS for Burmese), and a parent settings screen.
+1. Host it on GitHub Pages from the `main` branch root (repo: porkchai/LittleTracer). On the iPad, open it in Safari and use Share → Add to Home Screen.
+2. To add more Chinese characters: copy their JSON from `hanzi-writer-data` into `data/` (named by hex code point), add entries to `SN`, then add the files to `FILES` in `sw.js` and bump `VERSION`.
+3. Optional: stroke-order arrows for English letters, recorded audio clips (better than device TTS for Burmese), and a parent settings screen.
 
 ## Constraints from the first version
 
