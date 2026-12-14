@@ -1,0 +1,55 @@
+{
+  "_notes": {
+    "shapes": "SVG paths use a 200x200 viewBox. Trace the 'path' outline.",
+    "zh": "Single characters first (easiest); Hanzi Writer handles stroke order.",
+    "my": "Romanization is approximate - have a Burmese speaker confirm before release."
+  },
+
+  "shapes": [
+    { "id": "line",      "emoji": "➖", "en": "line",      "zh": "直线",  "pinyin": "zhíxiàn",     "my": "မျဉ်းဖြောင့်",       "path": "M30 100 L170 100" },
+    { "id": "circle",    "emoji": "⚪", "en": "circle",    "zh": "圆形",  "pinyin": "yuánxíng",    "my": "စက်ဝိုင်း",         "path": "M170 100 A70 70 0 1 1 30 100 A70 70 0 1 1 170 100 Z" },
+    { "id": "square",    "emoji": "🟦", "en": "square",    "zh": "正方形", "pinyin": "zhèngfāngxíng", "my": "စတုရန်း",           "path": "M40 40 H160 V160 H40 Z" },
+    { "id": "rectangle", "emoji": "▭",  "en": "rectangle", "zh": "长方形", "pinyin": "chángfāngxíng", "my": "ထောင့်မှန်စတုဂံ",   "path": "M25 60 H175 V140 H25 Z" },
+    { "id": "triangle",  "emoji": "🔺", "en": "triangle",  "zh": "三角形", "pinyin": "sānjiǎoxíng", "my": "တြိဂံ",             "path": "M100 30 L170 160 L30 160 Z" },
+    { "id": "oval",      "emoji": "🥚", "en": "oval",      "zh": "椭圆形", "pinyin": "tuǒyuánxíng", "my": "ဘဲဥပုံ",            "path": "M170 100 A70 45 0 1 1 30 100 A70 45 0 1 1 170 100 Z" },
+    { "id": "star",      "emoji": "⭐", "en": "star",      "zh": "星形",  "pinyin": "xīngxíng",    "my": "ကြယ်",              "path": "M100 30 L117.6 80.7 L171.3 81.8 L128.5 114.3 L144.1 165.7 L100 135 L55.9 165.7 L71.5 114.3 L28.7 81.8 L82.4 80.7 Z" },
+    { "id": "heart",     "emoji": "❤️", "en": "heart",     "zh": "心形",  "pinyin": "xīnxíng",     "my": "နှလုံးပုံ",          "path": "M100 170 C40 130 20 90 40 60 C60 30 95 40 100 70 C105 40 140 30 160 60 C180 90 160 130 100 170 Z" }
+  ],
+
+  "animals": [
+    { "id": "cat",      "emoji": "🐱", "en": "cat",      "zh": "猫",   "pinyin": "māo",      "my": "ကြောင်", "my_rom": "kyaung" },
+    { "id": "dog",      "emoji": "🐶", "en": "dog",      "zh": "狗",   "pinyin": "gǒu",      "my": "ခွေး",   "my_rom": "khway" },
+    { "id": "fish",     "emoji": "🐟", "en": "fish",     "zh": "鱼",   "pinyin": "yú",       "my": "ငါး",    "my_rom": "nga" },
+    { "id": "bird",     "emoji": "🐦", "en": "bird",     "zh": "鸟",   "pinyin": "niǎo",     "my": "ငှက်",   "my_rom": "hnet" },
+    { "id": "cow",      "emoji": "🐮", "en": "cow",      "zh": "牛",   "pinyin": "niú",      "my": "နွား",   "my_rom": "nwa" },
+    { "id": "pig",      "emoji": "🐷", "en": "pig",      "zh": "猪",   "pinyin": "zhū",      "my": "ဝက်",    "my_rom": "wet" },
+    { "id": "chicken",  "emoji": "🐔", "en": "chicken",  "zh": "鸡",   "pinyin": "jī",       "my": "ကြက်",   "my_rom": "kyet" },
+    { "id": "duck",     "emoji": "🦆", "en": "duck",     "zh": "鸭",   "pinyin": "yā",       "my": "ဘဲ",     "my_rom": "bé" },
+    { "id": "horse",    "emoji": "🐴", "en": "horse",    "zh": "马",   "pinyin": "mǎ",       "my": "မြင်း",  "my_rom": "myin" },
+    { "id": "elephant", "emoji": "🐘", "en": "elephant", "zh": "大象", "pinyin": "dàxiàng",  "my": "ဆင်",    "my_rom": "hsin" },
+    { "id": "tiger",    "emoji": "🐯", "en": "tiger",    "zh": "老虎", "pinyin": "lǎohǔ",    "my": "ကျား",   "my_rom": "kya" },
+    { "id": "monkey",   "emoji": "🐵", "en": "monkey",   "zh": "猴子", "pinyin": "hóuzi",    "my": "မျောက်", "my_rom": "myauk" },
+    { "id": "rabbit",   "emoji": "🐰", "en": "rabbit",   "zh": "兔子", "pinyin": "tùzi",     "my": "ယုန်",   "my_rom": "youn" },
+    { "id": "frog",     "emoji": "🐸", "en": "frog",     "zh": "青蛙", "pinyin": "qīngwā",   "my": "ဖား",    "my_rom": "pha" },
+    { "id": "mouse",    "emoji": "🐭", "en": "mouse",    "zh": "老鼠", "pinyin": "lǎoshǔ",   "my": "ကြွက်",  "my_rom": "kywet" }
+  ],
+
+  "words": [
+    { "id": "one",      "emoji": "1️⃣", "en": "one",      "zh": "一",   "pinyin": "yī",      "my": "တစ်",     "my_rom": "tit" },
+    { "id": "two",      "emoji": "2️⃣", "en": "two",      "zh": "二",   "pinyin": "èr",      "my": "နှစ်",    "my_rom": "hnit" },
+    { "id": "three",    "emoji": "3️⃣", "en": "three",    "zh": "三",   "pinyin": "sān",     "my": "သုံး",    "my_rom": "thone" },
+    { "id": "person",   "emoji": "🧍", "en": "person",   "zh": "人",   "pinyin": "rén",     "my": "လူ",      "my_rom": "lu" },
+    { "id": "big",      "emoji": "🐘", "en": "big",      "zh": "大",   "pinyin": "dà",      "my": "ကြီး",    "my_rom": "kyi" },
+    { "id": "small",    "emoji": "🐜", "en": "small",    "zh": "小",   "pinyin": "xiǎo",    "my": "သေး",     "my_rom": "thay" },
+    { "id": "sun",      "emoji": "☀️", "en": "sun",      "zh": "日",   "pinyin": "rì",      "my": "နေ",      "my_rom": "nay" },
+    { "id": "moon",     "emoji": "🌙", "en": "moon",     "zh": "月",   "pinyin": "yuè",     "my": "လ",       "my_rom": "la" },
+    { "id": "water",    "emoji": "💧", "en": "water",    "zh": "水",   "pinyin": "shuǐ",    "my": "ရေ",      "my_rom": "yay" },
+    { "id": "fire",     "emoji": "🔥", "en": "fire",     "zh": "火",   "pinyin": "huǒ",     "my": "မီး",     "my_rom": "mi" },
+    { "id": "mountain", "emoji": "⛰️", "en": "mountain", "zh": "山",   "pinyin": "shān",    "my": "တောင်",   "my_rom": "taung" },
+    { "id": "hand",     "emoji": "✋", "en": "hand",     "zh": "手",   "pinyin": "shǒu",    "my": "လက်",     "my_rom": "let" },
+    { "id": "flower",   "emoji": "🌸", "en": "flower",   "zh": "花",   "pinyin": "huā",     "my": "ပန်း",    "my_rom": "pan" },
+    { "id": "tree",     "emoji": "🌳", "en": "tree",     "zh": "树",   "pinyin": "shù",     "my": "သစ်ပင်",  "my_rom": "thit-pin" },
+    { "id": "mom",      "emoji": "👩", "en": "mom",      "zh": "妈妈", "pinyin": "māma",    "my": "အမေ",     "my_rom": "a-may" },
+    { "id": "dad",      "emoji": "👨", "en": "dad",      "zh": "爸爸", "pinyin": "bàba",    "my": "အဖေ",     "my_rom": "a-phay" }
+  ]
+}
