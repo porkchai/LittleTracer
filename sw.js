@@ -1,4 +1,4 @@
-// Offline support. Bump VERSION whenever you change the list below.
+// Offline support. Bump VERSION whenever you change the list below (make-audio.mjs does it for audio).
 // Other edits reach the iPad on their own: files are served from the cache
 // and refreshed in the background, so a change shows on the next launch.
 const VERSION = 'v2';
@@ -61,7 +61,10 @@ const FILES = [
   'data/9e1f.json',
   'data/9e21.json',
   'data/9e2d.json',
-  'data/9f20.json'
+  'data/9f20.json',
+  // Recorded audio clips. tools/make-audio.mjs rewrites this block and bumps VERSION.
+  // AUDIO-START
+  // AUDIO-END
 ];
 
 self.addEventListener('install', e => {

@@ -394,8 +394,24 @@ let unlocked=false;document.addEventListener('pointerdown',()=>{if(unlocked)retu
 document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;render()});
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-$('#say').onclick=()=>{
+/* Recorded clips: audio/<lang>/<id>.mp3, made by tools/make-audio.mjs. Burmese has no usable device
+   voice, so it plays a clip and falls back to speechSynthesis only if the clip is missing.
+   Played through Web Audio: iOS Safari won't play <audio> served by a service worker (no Range support). */
+const CLIPS={my:true},clipBuf={};let clipSrc=null;
+try{navigator.audioSession.type='playback'}catch(e){} // iOS: play even when the device is muted
+async function playClip(l,id){
+  audio();if(!ac)return false;
+  const k=`${l}/${id}`;
+  try{
+    if(!clipBuf[k]){const r=await fetch(`audio/${k}.mp3`);if(!r.ok)return false;clipBuf[k]=await ac.decodeAudioData(await r.arrayBuffer())}
+    try{clipSrc&&clipSrc.stop()}catch(e){}
+    const s=ac.createBufferSource();s.buffer=clipBuf[k];s.connect(ac.destination);s.start();clipSrc=s;
+    return true;
+  }catch(e){return false}
+}
+$('#say').onclick=async()=>{
   const it=item(),code={en:'en-US',zh:'zh-CN',my:'my-MM'}[lang];
+  if(CLIPS[lang]){try{speechSynthesis.cancel()}catch(e){}if(await playClip(lang,it.id))return}
   try{const vs=speechSynthesis.getVoices();if(lang==='my'&&vs.length&&!vs.some(v=>v.lang.startsWith('my'))){tip('No Burmese voice on this device');return}
     speechSynthesis.cancel();speechSynthesis.speak(utter(it[lang],code,.9))}catch(e){tip('Speech is not available here')}
 };
