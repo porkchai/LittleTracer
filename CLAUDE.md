@@ -21,7 +21,7 @@ The app makes no cross-origin requests; everything is served from this folder.
 
 ## How it works
 
-- **Categories:** Words, Animals, Shapes, Letters. **Languages:** ABC, 中文, မြန်မာ.
+- **Categories:** Words, Animals, Fruits, Vehicles, Body, Shapes, Letters. Items appear in a random order, reshuffled each time a category is opened and when Next wraps around (`shuffle`, `order`). Item ids must be unique across categories: Burmese clips are named `audio/my/<id>.mp3`. On narrow screens the category bar scrolls sideways. **Languages:** ABC, 中文, မြန်မာ.
   - Letters is English only (26 items: trace the capital, then the small letter, with a picture word, "A is for apple"). Picking it switches to English; picking another language leaves it for Words.
 - **Myanmar and shapes** use coverage-based tracing on a canvas:
   - The guide is the text, drawn with `fillText` in Noto Sans Myanmar (self-hosted in `fonts/`), or an SVG path in a 200×200 viewBox for shapes.
@@ -33,8 +33,9 @@ The app makes no cross-origin requests; everything is served from this folder.
   - Demo: the app speaks the word, then the character, then animates each stroke with `animateStroke(i)` while speaking that stroke's name.
   - Quiz: `showHintAfterMisses: 1`, `leniency: 1.5`. The label shows the next stroke. On the first miss, it speaks the stroke name.
   - Multi-character words go one character at a time.
-- **Stroke names:** English uses each letter's `says` from `data/latin.json`. For Chinese, the `SN` map in `index.html` is written by hand. Hanzi Writer has no stroke-type data. Each character's count matches its data file (checked). Keep them in sync when adding characters.
-- **Speech:** uses `speechSynthesis` (zh-CN / en-US / my-MM). iOS needs one tap before speech works; a pointerdown handler unlocks it. There is a Voice on/off toggle, saved in localStorage. The iPad probably has no Burmese voice.
+- **Stroke names:** English uses each letter's `says` from `data/latin.json`. For Chinese, the `SN` map in `index.html` is written by hand (Hanzi Writer has no stroke-type data). Run `node tools/check-strokes.mjs` after any change: it checks each character's name count against its data file and each name against the stroke's real direction and turns (`node tools/check-strokes.mjs 脸` prints the measurements). It catches wrong counts and swapped or wrong names, not 点 vs 捺 or every compound.
+- **Speech:** uses `speechSynthesis` (zh-CN / en-US / my-MM). iOS needs one tap before speech works; a pointerdown handler unlocks it.
+  - Coming back from the background (app switch, screen lock) on iOS Safari and Chrome on iPhone used to leave speech and sound silent. Now: `audio()` resumes an `interrupted` AudioContext (not only `suspended`) and recreates a closed one; `unstick()` cancels a speech queue that reports speaking when none of our utterances (`live`) is; and `visibilitychange`/`pageshow` cancel speech and re-arm the unlock tap. There is a Voice on/off toggle, saved in localStorage. The iPad probably has no Burmese voice.
   - `bestVoice(code)` ranks the installed voices instead of leaving the choice to the device (which picks its basic compact voice): exact language match first, then Premium > Enhanced/neural, a short list of good-sounding names, and penalties for macOS novelty and Eloquence voices and for Siri voices (listed on some iOS versions but may not speak from a web page). Cantonese (zh-HK) is never used for Chinese. Offline, network-only voices are skipped.
   - For better voices, download them on the iPad: Settings → Accessibility → Spoken Content → Voices (Chinese (China mainland) and English, an Enhanced or Premium one). Turning Voice off and on shows which voice the app picked.
   - Speaking speed: 0.85 for the Chinese demo and stroke names, 0.9 for "Say it".
@@ -48,7 +49,9 @@ The app makes no cross-origin requests; everything is served from this folder.
 ## Still to check
 
 - Burmese spellings and romanization: have a native speaker confirm. Also have them listen to the generated Burmese clips.
-- Hand-written stroke names for complex characters, especially 鼠 and 虎. Check them against a stroke-order dictionary.
+- Hand-written stroke names: all 90 pass `tools/check-strokes.mjs`, but complex ones (鼠, 虎, 嘴, 摩, 橙, 箭, 鼻) should still be checked against a stroke-order dictionary. 鼠 strokes 9 and 12 were renamed 提 → 点 because the data draws them going down-right; 公's second stroke is named 捺 (some sources say 点).
+- Burmese words for Fruits, Vehicles and Body parts are new and unchecked; have a native speaker confirm them with the rest.
+- The speech recovery after backgrounding was tested only by simulating the events in a desktop browser.
 - The Burmese font hasn't been checked on a real iPad.
 - Baloo 2 draws ī (U+012B) with the macron offset to the right, so pinyin like yī looks odd. This is in the font itself, not the self-hosting.
 - Offline mode and Add to Home Screen haven't been tried on a real iPad yet.
@@ -58,7 +61,7 @@ The app makes no cross-origin requests; everything is served from this folder.
 ## Next steps (planned)
 
 1. Host it on GitHub Pages from the `main` branch root (repo: porkchai/LittleTracer). On the iPad, open it in Safari and use Share → Add to Home Screen.
-2. To add more Chinese characters: copy their JSON from `hanzi-writer-data` into `data/` (named by hex code point), add entries to `SN`, then add the files to `FILES` in `sw.js` and bump `VERSION`.
+2. To add words: add items to `D` (unique `id`, emoji, en, zh, py, my). For new Chinese characters, copy their JSON from `hanzi-writer-data` (e.g. `https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0.1/<char>.json`) into `data/` named by hex code point, add `SN` entries and run `tools/check-strokes.mjs`, then add the files to `FILES` in `sw.js` and bump `VERSION`. Run `tools/make-audio.mjs` for the Burmese clips.
 3. Burmese stroke lessons: draft stroke data for the Burmese letters and marks in use (same format as `data/latin.json`), to be checked by a Burmese speaker before it is trusted.
 4. Optional: a parent settings screen, and clips for Chinese/English too (`make-audio.mjs --lang zh|en`, then add the language to `CLIPS`; Chinese would also need clips for single characters and stroke names).
 

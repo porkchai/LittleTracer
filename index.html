@@ -35,11 +35,12 @@ header h1 b{color:var(--sun)}
 .seg{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:999px}
 .seg button{min-height:44px;padding:0 18px;border-radius:999px;background:transparent;font-weight:800;font-size:17px}
 .seg button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#cats{max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#cats::-webkit-scrollbar{display:none}#cats button{flex:none}
 </style>
 <header>
   <h1>Little <b>tracer</b></h1>
   <div class="seg" id="cats" role="group" aria-label="Category">
-    <button data-c="words">Words</button><button data-c="animals">Animals</button><button data-c="shapes">Shapes</button><button data-c="letters">Letters</button>
+    <button data-c="words">Words</button><button data-c="animals">Animals</button><button data-c="fruits">Fruits</button><button data-c="vehicles">Vehicles</button><button data-c="body">Body</button><button data-c="shapes">Shapes</button><button data-c="letters">Letters</button>
   </div>
   <div class="seg" id="langs" role="group" aria-label="Language">
     <button data-l="en">ABC</button><button data-l="zh">中文</button><button data-l="my" class="my">မြန်မာ</button>
@@ -159,6 +160,24 @@ words:[
 {id:"mountain",e:"⛰️",en:"mountain",zh:"山",py:"shān",my:"တောင်"},{id:"hand",e:"✋",en:"hand",zh:"手",py:"shǒu",my:"လက်"},
 {id:"flower",e:"🌸",en:"flower",zh:"花",py:"huā",my:"ပန်း"},{id:"tree",e:"🌳",en:"tree",zh:"树",py:"shù",my:"သစ်ပင်"},
 {id:"mom",e:"👩",en:"mom",zh:"妈妈",py:"māma",my:"အမေ"},{id:"dad",e:"👨",en:"dad",zh:"爸爸",py:"bàba",my:"အဖေ"}],
+fruits:[
+{id:"apple",e:"🍎",en:"apple",zh:"苹果",py:"píngguǒ",my:"ပန်းသီး"},{id:"banana",e:"🍌",en:"banana",zh:"香蕉",py:"xiāngjiāo",my:"ငှက်ပျောသီး"},
+{id:"orange",e:"🍊",en:"orange",zh:"橙子",py:"chéngzi",my:"လိမ္မော်သီး"},{id:"grapes",e:"🍇",en:"grapes",zh:"葡萄",py:"pútáo",my:"စပျစ်သီး"},
+{id:"watermelon",e:"🍉",en:"watermelon",zh:"西瓜",py:"xīguā",my:"ဖရဲသီး"},{id:"strawberry",e:"🍓",en:"strawberry",zh:"草莓",py:"cǎoméi",my:"စတော်ဘယ်ရီသီး"},
+{id:"pear",e:"🍐",en:"pear",zh:"梨",py:"lí",my:"သစ်တော်သီး"},{id:"peach",e:"🍑",en:"peach",zh:"桃子",py:"táozi",my:"မက်မွန်သီး"},
+{id:"mango",e:"🥭",en:"mango",zh:"芒果",py:"mángguǒ",my:"သရက်သီး"},{id:"pineapple",e:"🍍",en:"pineapple",zh:"菠萝",py:"bōluó",my:"နာနတ်သီး"}],
+vehicles:[
+{id:"car",e:"🚗",en:"car",zh:"汽车",py:"qìchē",my:"ကား"},{id:"bus",e:"🚌",en:"bus",zh:"公交车",py:"gōngjiāochē",my:"ဘတ်စ်ကား"},
+{id:"train",e:"🚆",en:"train",zh:"火车",py:"huǒchē",my:"ရထား"},{id:"airplane",e:"✈️",en:"airplane",zh:"飞机",py:"fēijī",my:"လေယာဉ်"},
+{id:"boat",e:"⛵",en:"boat",zh:"船",py:"chuán",my:"လှေ"},{id:"bicycle",e:"🚲",en:"bicycle",zh:"自行车",py:"zìxíngchē",my:"စက်ဘီး"},
+{id:"truck",e:"🚚",en:"truck",zh:"卡车",py:"kǎchē",my:"ကုန်တင်ကား"},{id:"helicopter",e:"🚁",en:"helicopter",zh:"直升机",py:"zhíshēngjī",my:"ရဟတ်ယာဉ်"},
+{id:"rocket",e:"🚀",en:"rocket",zh:"火箭",py:"huǒjiàn",my:"ဒုံးပျံ"},{id:"motorcycle",e:"🏍️",en:"motorcycle",zh:"摩托车",py:"mótuōchē",my:"ဆိုင်ကယ်"}],
+body:[
+{id:"eye",e:"👁️",en:"eye",zh:"眼睛",py:"yǎnjing",my:"မျက်လုံး"},{id:"ear",e:"👂",en:"ear",zh:"耳朵",py:"ěrduo",my:"နား"},
+{id:"nose",e:"👃",en:"nose",zh:"鼻子",py:"bízi",my:"နှာခေါင်း"},{id:"mouth",e:"👄",en:"mouth",zh:"嘴巴",py:"zuǐba",my:"ပါးစပ်"},
+{id:"face",e:"🙂",en:"face",zh:"脸",py:"liǎn",my:"မျက်နှာ"},{id:"hair",e:"💇",en:"hair",zh:"头发",py:"tóufa",my:"ဆံပင်"},
+{id:"tooth",e:"🦷",en:"tooth",zh:"牙齿",py:"yáchǐ",my:"သွား"},{id:"tongue",e:"👅",en:"tongue",zh:"舌头",py:"shétou",my:"လျှာ"},
+{id:"foot",e:"🦶",en:"foot",zh:"脚",py:"jiǎo",my:"ခြေထောက်"},{id:"finger",e:"☝️",en:"finger",zh:"手指",py:"shǒuzhǐ",my:"လက်ချောင်း"}],
 // English only: trace the capital, then the small letter. w = the picture word; s overrides the spoken "A is for apple".
 letters:[
 {id:"a",e:"🍎",en:"A a",w:"apple"},{id:"b",e:"⚽",en:"B b",w:"ball"},
@@ -181,14 +200,18 @@ let cat='words',lang='en',idx=0,token=0,writer=null,cleanup=null,penSeen=false;
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem('tracer.done')||'[]'))}catch(e){}
 const key=()=>cat==='shapes'?`shapes:${item().id}`:`${cat}:${item().id}:${lang}`;
-const items=()=>D[cat];
+// Items come in a random order, new each time a category is opened (and when Next wraps around).
+const order={};
+function shuffle(c){const a=[...D[c].keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}order[c]=a}
+const items=()=>{if(!order[cat])shuffle(cat);return order[cat].map(i=>D[cat][i])};
 const item=()=>items()[idx];
 const label=(it,l)=>it[l];
 const letterPhrase=it=>it.s||`${it.id.toUpperCase()} is for ${it.w}`;
 
 /* sound */
 let ac=null;
-function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+// iOS leaves the context 'interrupted' (not 'suspended') after the app is backgrounded, and may close it.
+function audio(){try{if(!ac||ac.state==='closed')ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
 function tone(f,t0,d,v=.18){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}
 const tick=()=>tone(880,0,.12,.12);
 const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3))};
@@ -201,6 +224,7 @@ function tip(msg){let t=board.querySelector('.tip');if(!t)return;t.textContent=m
 /* header + card + strip */
 function renderChrome(){
   document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
+  document.querySelector(`#cats button[data-c="${cat}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   const it=item();
   $('#pic').textContent=it.e;
@@ -303,7 +327,7 @@ async function canvasMode(spec){
   clearFn=()=>{ix.clearRect(0,0,w,h);lx.clearRect(0,0,lw/R,lh/R);meter.style.width='0';finished=false};
 }
 
-const SN={"一":"横","二":"横 横","三":"横 横 横","人":"撇 捺","兔":"撇 横撇 竖 横折 横 撇 竖弯钩 点","圆":"竖 横折 竖 横折 横 竖 横折 撇 点 横","大":"横 撇 捺","妈":"撇点 撇 横 横折 竖折折钩 横","子":"横撇 弯钩 横","小":"竖钩 撇 点","山":"竖 竖折 竖","形":"横 横 撇 竖 撇 撇 撇","心":"点 卧钩 点 点","手":"撇 横 横 竖钩","方":"点 横 横折钩 撇","日":"竖 横折 横 横","星":"竖 横折 横 横 撇 横 横 竖 横","月":"撇 横折钩 横 横","树":"横 竖 撇 点 横撇 点 横 竖钩 点","椭":"横 竖 撇 点 横撇弯钩 竖 横 撇 竖 横折钩 横 横","正":"横 竖 横 竖 横","水":"竖钩 横撇 撇 捺","火":"点 撇 撇 捺","爸":"撇 点 撇 捺 横折 竖 横 竖弯钩","牛":"撇 横 横 竖","狗":"撇 弯钩 撇 撇 横折钩 竖 横折 横","猪":"撇 弯钩 撇 横 竖 横 撇 竖 横折 横 横","猫":"撇 弯钩 撇 横 竖 竖 竖 横折 横 竖 横","猴":"撇 弯钩 撇 撇 竖 横折 横 撇 横 横 撇 点","直":"横 竖 竖 横折 横 横 横 横","线":"撇折 撇折 提 横 横 斜钩 撇 点","老":"横 竖 横 撇 撇 竖弯钩","花":"横 竖 竖 撇 竖 撇 竖弯钩","虎":"竖 横 横钩 撇 横 竖提 撇 横折弯钩","蛙":"竖 横折 横 竖 提 点 横 竖 提 横 竖 横","角":"撇 横撇 撇 横折钩 横 横 竖","象":"撇 横撇 竖 横折 横 撇 弯钩 撇 撇 撇 捺","长":"撇 横 竖提 捺","青":"横 横 竖 横 竖 横折钩 横 横","马":"横折 竖折折钩 提","鱼":"撇 横撇 竖 横折 横 竖 横 横","鸟":"撇 横折钩 点 竖折折钩 横","鸡":"横撇 点 撇 横折钩 点 竖折折钩 横","鸭":"竖 横折 横 横 竖 撇 横折钩 点 竖折折钩 横","鼠":"撇 竖 横 横折 横 横 竖提 点 提 竖提 点 提 斜钩"};
+const SN={"一":"横","二":"横 横","三":"横 横 横","人":"撇 捺","兔":"撇 横撇 竖 横折 横 撇 竖弯钩 点","圆":"竖 横折 竖 横折 横 竖 横折 撇 点 横","大":"横 撇 捺","妈":"撇点 撇 横 横折 竖折折钩 横","子":"横撇 弯钩 横","小":"竖钩 撇 点","山":"竖 竖折 竖","形":"横 横 撇 竖 撇 撇 撇","心":"点 卧钩 点 点","手":"撇 横 横 竖钩","方":"点 横 横折钩 撇","日":"竖 横折 横 横","星":"竖 横折 横 横 撇 横 横 竖 横","月":"撇 横折钩 横 横","树":"横 竖 撇 点 横撇 点 横 竖钩 点","椭":"横 竖 撇 点 横撇弯钩 竖 横 撇 竖 横折钩 横 横","正":"横 竖 横 竖 横","水":"竖钩 横撇 撇 捺","火":"点 撇 撇 捺","爸":"撇 点 撇 捺 横折 竖 横 竖弯钩","牛":"撇 横 横 竖","狗":"撇 弯钩 撇 撇 横折钩 竖 横折 横","猪":"撇 弯钩 撇 横 竖 横 撇 竖 横折 横 横","猫":"撇 弯钩 撇 横 竖 竖 竖 横折 横 竖 横","猴":"撇 弯钩 撇 撇 竖 横折 横 撇 横 横 撇 点","直":"横 竖 竖 横折 横 横 横 横","线":"撇折 撇折 提 横 横 斜钩 撇 点","老":"横 竖 横 撇 撇 竖弯钩","花":"横 竖 竖 撇 竖 撇 竖弯钩","虎":"竖 横 横钩 撇 横 竖提 撇 横折弯钩","蛙":"竖 横折 横 竖 提 点 横 竖 提 横 竖 横","角":"撇 横撇 撇 横折钩 横 横 竖","象":"撇 横撇 竖 横折 横 撇 弯钩 撇 撇 撇 捺","长":"撇 横 竖提 捺","青":"横 横 竖 横 竖 横折钩 横 横","马":"横折 竖折折钩 提","鱼":"撇 横撇 竖 横折 横 竖 横 横","鸟":"撇 横折钩 点 竖折折钩 横","鸡":"横撇 点 撇 横折钩 点 竖折折钩 横","鸭":"竖 横折 横 横 竖 撇 横折钩 点 竖折折钩 横","鼠":"撇 竖 横 横折 横 横 竖提 点 点 竖提 点 点 斜钩","苹":"横 竖 竖 横 点 撇 横 竖","果":"竖 横折 横 横 横 竖 撇 点","香":"撇 横 竖 撇 点 竖 横折 横 横","蕉":"横 竖 竖 撇 竖 点 横 横 横 竖 横 点 点 点 点","橙":"横 竖 撇 点 横撇 点 撇 撇 捺 横 竖 横折 横 点 撇 横","葡":"横 竖 竖 撇 横折钩 横 竖 横折钩 横 横 竖 点","萄":"横 竖 竖 撇 横折钩 撇 横 横 竖 竖折 竖","西":"横 竖 横折 撇 竖折 横","瓜":"撇 撇 竖提 点 捺","草":"横 竖 竖 竖 横折 横 横 横 竖","莓":"横 竖 竖 撇 横 竖折 横折钩 点 横 点","梨":"撇 横 竖 撇 点 竖 竖钩 横 竖 撇 点","桃":"横 竖 撇 点 撇 点 提 竖弯钩 撇 点","芒":"横 竖 竖 点 横 竖折","菠":"横 竖 竖 点 点 提 横钩 撇 竖 横撇 捺","萝":"横 竖 竖 竖 横折 竖 竖 横 撇 横撇 点","汽":"点 点 提 撇 横 横 横斜钩","车":"横 撇折 横 竖","公":"撇 捺 撇折 点","交":"点 横 撇 点 撇 捺","飞":"横斜钩 撇 点","机":"横 竖 撇 点 撇 横折弯钩","船":"撇 撇 横折钩 点 横 点 撇 横折弯 竖 横折 横","自":"撇 竖 横折 横 横 横","行":"撇 撇 竖 横 横 竖钩","卡":"竖 横 横 竖 点","升":"撇 横 撇 竖","箭":"撇 横 点 撇 横 点 点 撇 横 竖 横折钩 横 横 竖 竖钩","摩":"点 横 撇 横 竖 撇 点 横 竖 撇 点 撇 横 横 竖钩","托":"横 竖钩 提 撇 横 竖弯钩","眼":"竖 横折 横 横 横 横折 横 横 竖提 撇 捺","睛":"竖 横折 横 横 横 横 横 竖 横 竖 横折钩 横 横","耳":"横 竖 竖 横 横 提","朵":"撇 横折弯 横 竖 撇 点","鼻":"撇 竖 横折 横 横 横 竖 横折 横 竖 横 横 撇 竖","嘴":"竖 横折 横 竖 横 竖 提 撇 竖弯钩 撇 横撇 撇 横折钩 横 横 竖","巴":"横折 竖 横 竖弯钩","脸":"撇 横折钩 横 横 撇 捺 横 点 点 撇 横","头":"点 点 横 撇 点","发":"撇折 撇 横撇 捺 点","牙":"横 撇折 竖钩 撇","齿":"竖 横 竖 横 撇 点 竖折 竖","舌":"撇 横 竖 竖 横折 横","脚":"撇 横折钩 横 横 横 竖 横 撇折 点 横折钩 竖","指":"横 竖钩 提 撇 竖弯钩 竖 横折 横 横"};
 const PY={"横":"héng","竖":"shù","撇":"piě","捺":"nà","点":"diǎn","提":"tí","钩":"gōu","折":"zhé","弯":"wān","卧":"wò","斜":"xié"};
 const py=n=>[...n].map(c=>PY[c]||'').join(' ');
 let voiceOn=true;try{voiceOn=localStorage.getItem('tracer.voice')!=='off'}catch(e){}
@@ -338,15 +362,34 @@ function bestVoice(code){
   if(voices.length)vcache[code]=best;
   return best;
 }
+// Utterances we started and that haven't ended. Holding them also stops Safari from dropping them
+// (it can garbage-collect an utterance mid-speech and never fire onend).
+const live=new Set();
 function utter(text,code,rate){
   const u=new SpeechSynthesisUtterance(text);u.lang=code;u.rate=rate;
   const v=bestVoice(code);if(v)u.voice=v;
+  live.add(u);const done=()=>live.delete(u);u.addEventListener('end',done);u.addEventListener('error',done);
   return u;
+}
+// Safari on iOS (also Chrome on iPhone) can come back from the background with speech stuck: it still
+// reports speaking, and every new utterance waits behind one that never ends. Clear that before speaking.
+function unstick(){
+  try{
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    if((speechSynthesis.speaking||speechSynthesis.pending)&&!live.size)speechSynthesis.cancel();
+  }catch(e){}
 }
 function say(text,code='zh-CN',rate=.85){
   return new Promise(res=>{
     if(!voiceOn||!window.speechSynthesis){setTimeout(res,500);return}
-    try{const u=utter(text,code,rate);let t=setTimeout(res,1800);u.onend=()=>{clearTimeout(t);setTimeout(res,150)};speechSynthesis.speak(u)}catch(e){res()}
+    try{
+      unstick();
+      const u=utter(text,code,rate);
+      // Fallback if onend never comes; long enough for phrases like "A is for apple".
+      let t=setTimeout(res,Math.max(1800,600+[...text].length*200/rate));
+      const fin=()=>{clearTimeout(t);setTimeout(res,150)};u.addEventListener('end',fin);u.addEventListener('error',fin);
+      speechSynthesis.speak(u);
+    }catch(e){res()}
   });
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -467,7 +510,12 @@ function complete(n){
   $('#yay').classList.add('show');
   renderChrome();
 }
-const go=d=>{idx=(idx+d+items().length)%items().length;render()};
+const go=d=>{
+  const n=items().length;
+  if(d>0&&idx===n-1&&n>1){const last=order[cat][idx];shuffle(cat);if(order[cat][0]===last){const o=order[cat];[o[0],o[1]]=[o[1],o[0]]}idx=0}
+  else idx=(idx+d+n)%n;
+  render();
+};
 $('#yayNext').onclick=()=>{$('#yay').classList.remove('show');go(1)};
 $('#again').onclick=()=>{$('#yay').classList.remove('show');setupBoard()};
 $('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
@@ -477,10 +525,15 @@ const vb=$('#voice');const setV=()=>{vb.textContent=voiceOn?'Voice on':'Voice of
 vb.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('tracer.voice',voiceOn?'on':'off')}catch(e){}if(!voiceOn)try{speechSynthesis.cancel()}catch(e){}setV();
   if(voiceOn){const v=window.speechSynthesis&&bestVoice({en:'en-US',zh:'zh-CN',my:'my-MM'}[lang]);const id=v?v.name+' '+(v.voiceURI||''):'',q=/premium/i.test(id)?' (Premium)':/enhanced/i.test(id)?' (Enhanced)':'';
     tip(v?`Voice: ${v.name}${v.name.includes('(')?'':q}`:'Using the default voice')}};
-let unlocked=false;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
+let unlocked=false;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{unstick();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
+// Leaving and coming back (app switch, screen lock): stop speech, forget what was playing, and unlock
+// speech and sound again on the next tap, which iOS may require.
+function backFromBackground(){try{speechSynthesis.cancel()}catch(e){}live.clear();unlocked=false;if(ac)audio()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{speechSynthesis.cancel()}catch(e){}}else backFromBackground()});
+window.addEventListener('pageshow',e=>{if(e.persisted)backFromBackground()});
 // Letters is English only: picking it switches to English, and picking another language leaves it.
-document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;if(cat==='letters')lang='en';render()});
-document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;if(cat==='letters'&&lang!=='en'){cat='words';idx=0}render()});
+document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;shuffle(cat);if(cat==='letters')lang='en';render()});
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;if(cat==='letters'&&lang!=='en'){cat='words';idx=0;shuffle(cat)}render()});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 /* Recorded clips: audio/<lang>/<id>.mp3, made by tools/make-audio.mjs. Burmese has no usable device
    voice, so it plays a clip and falls back to speechSynthesis only if the clip is missing.
