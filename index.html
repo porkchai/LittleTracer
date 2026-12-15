@@ -403,9 +403,14 @@ async function playClip(l,id){
   audio();if(!ac)return false;
   const k=`${l}/${id}`;
   try{
-    if(!clipBuf[k]){const r=await fetch(`audio/${k}.mp3`);if(!r.ok)return false;clipBuf[k]=await ac.decodeAudioData(await r.arrayBuffer())}
+    if(!clipBuf[k]){
+      const r=await fetch(`audio/${k}.mp3`);if(!r.ok)return false;
+      const buf=await ac.decodeAudioData(await r.arrayBuffer()),d=buf.getChannelData(0);
+      let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++; // skip the TTS clip's leading silence so the word starts on tap
+      clipBuf[k]={buf,lead:Math.max(0,i/buf.sampleRate-.04)};
+    }
     try{clipSrc&&clipSrc.stop()}catch(e){}
-    const s=ac.createBufferSource();s.buffer=clipBuf[k];s.connect(ac.destination);s.start();clipSrc=s;
+    const c=clipBuf[k],s=ac.createBufferSource();s.buffer=c.buf;s.connect(ac.destination);s.start(0,c.lead);clipSrc=s;
     return true;
   }catch(e){return false}
 }

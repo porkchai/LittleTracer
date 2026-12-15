@@ -47,7 +47,9 @@ const xml = s => s.replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&
 
 async function synth(text) {
   const key = process.env.AZURE_SPEECH_KEY, region = process.env.AZURE_SPEECH_REGION;
-  const endpoint = process.env.AZURE_SPEECH_ENDPOINT || `https://${region}.tts.speech.microsoft.com`;
+  // The portal's "Endpoint" (…api.cognitive.microsoft.com) is not the text-to-speech host, so
+  // AZURE_SPEECH_ENDPOINT is ignored. TTS_TEST_ENDPOINT exists only to point at a local mock server.
+  const endpoint = (process.env.TTS_TEST_ENDPOINT || `https://${region}.tts.speech.microsoft.com`).replace(/\/+$/, '');
   const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${LOCALES[lang]}">` +
     `<voice name="${xml(voice)}"><prosody rate="${rate >= 0 ? '+' : ''}${rate}%">${xml(text)}</prosody></voice></speak>`;
   for (let attempt = 1; ; attempt++) {

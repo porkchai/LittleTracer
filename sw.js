@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION whenever you change the list below (make-audio.mjs does it for audio).
 // Other edits reach the iPad on their own: files are served from the cache
 // and refreshed in the background, so a change shows on the next launch.
-const VERSION = 'v2';
+const VERSION = 'v4';
 const CACHE = 'tracer-' + VERSION;
 const FILES = [
   './',
@@ -64,6 +64,45 @@ const FILES = [
   'data/9f20.json',
   // Recorded audio clips. tools/make-audio.mjs rewrites this block and bumps VERSION.
   // AUDIO-START
+  'audio/my/big.mp3',
+  'audio/my/bird.mp3',
+  'audio/my/cat.mp3',
+  'audio/my/chicken.mp3',
+  'audio/my/circle.mp3',
+  'audio/my/cow.mp3',
+  'audio/my/dad.mp3',
+  'audio/my/dog.mp3',
+  'audio/my/duck.mp3',
+  'audio/my/elephant.mp3',
+  'audio/my/fire.mp3',
+  'audio/my/fish.mp3',
+  'audio/my/flower.mp3',
+  'audio/my/frog.mp3',
+  'audio/my/hand.mp3',
+  'audio/my/heart.mp3',
+  'audio/my/horse.mp3',
+  'audio/my/line.mp3',
+  'audio/my/mom.mp3',
+  'audio/my/monkey.mp3',
+  'audio/my/moon.mp3',
+  'audio/my/mountain.mp3',
+  'audio/my/mouse.mp3',
+  'audio/my/one.mp3',
+  'audio/my/oval.mp3',
+  'audio/my/person.mp3',
+  'audio/my/pig.mp3',
+  'audio/my/rabbit.mp3',
+  'audio/my/rectangle.mp3',
+  'audio/my/small.mp3',
+  'audio/my/square.mp3',
+  'audio/my/star.mp3',
+  'audio/my/sun.mp3',
+  'audio/my/three.mp3',
+  'audio/my/tiger.mp3',
+  'audio/my/tree.mp3',
+  'audio/my/triangle.mp3',
+  'audio/my/two.mp3',
+  'audio/my/water.mp3',
   // AUDIO-END
 ];
 
