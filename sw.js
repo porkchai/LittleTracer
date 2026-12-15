@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION whenever you change the list below (make-audio.mjs does it for audio).
 // Other edits reach the iPad on their own: files are served from the cache
 // and refreshed in the background, so a change shows on the next launch.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'tracer-' + VERSION;
 const FILES = [
   './',
@@ -9,13 +9,13 @@ const FILES = [
   'manifest.webmanifest',
   'vendor/hanzi-writer.min.js',
   'fonts/fonts.css',
-  'fonts/andika-700-latin.woff2',
   'fonts/baloo2-latin.woff2',
   'fonts/baloo2-latin-ext.woff2',
   'fonts/notosansmyanmar-700-myanmar.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'data/latin.json',
   // Hanzi Writer stroke data: one file per Chinese character in use.
   'data/4e00.json',
   'data/4e09.json',

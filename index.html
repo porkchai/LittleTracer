@@ -39,7 +39,7 @@ header h1 b{color:var(--sun)}
 <header>
   <h1>Little <b>tracer</b></h1>
   <div class="seg" id="cats" role="group" aria-label="Category">
-    <button data-c="words">Words</button><button data-c="animals">Animals</button><button data-c="shapes">Shapes</button>
+    <button data-c="words">Words</button><button data-c="animals">Animals</button><button data-c="shapes">Shapes</button><button data-c="letters">Letters</button>
   </div>
   <div class="seg" id="langs" role="group" aria-label="Language">
     <button data-l="en">ABC</button><button data-l="zh">中文</button><button data-l="my" class="my">မြန်မာ</button>
@@ -63,6 +63,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,300px) 
 .hz{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 .hz svg.grid{position:absolute;inset:0}
 .hz>div{position:relative}
+.hz svg.arrow{position:absolute;inset:0;pointer-events:none;overflow:visible}.hz svg.arrow path,.hz svg.arrow circle{transition:opacity .2s}
 .status{position:absolute;left:16px;top:12px;color:#5b6797;font-weight:800;font-size:17px;pointer-events:none}
 .meter{position:absolute;left:16px;right:16px;bottom:14px;height:12px;border-radius:9px;background:#e7ebf8;overflow:hidden;pointer-events:none}
 .meter i{display:block;height:100%;width:0;background:var(--leaf);border-radius:9px;transition:width .25s}
@@ -157,7 +158,22 @@ words:[
 {id:"water",e:"💧",en:"water",zh:"水",py:"shuǐ",my:"ရေ"},{id:"fire",e:"🔥",en:"fire",zh:"火",py:"huǒ",my:"မီး"},
 {id:"mountain",e:"⛰️",en:"mountain",zh:"山",py:"shān",my:"တောင်"},{id:"hand",e:"✋",en:"hand",zh:"手",py:"shǒu",my:"လက်"},
 {id:"flower",e:"🌸",en:"flower",zh:"花",py:"huā",my:"ပန်း"},{id:"tree",e:"🌳",en:"tree",zh:"树",py:"shù",my:"သစ်ပင်"},
-{id:"mom",e:"👩",en:"mom",zh:"妈妈",py:"māma",my:"အမေ"},{id:"dad",e:"👨",en:"dad",zh:"爸爸",py:"bàba",my:"အဖေ"}]
+{id:"mom",e:"👩",en:"mom",zh:"妈妈",py:"māma",my:"အမေ"},{id:"dad",e:"👨",en:"dad",zh:"爸爸",py:"bàba",my:"အဖေ"}],
+// English only: trace the capital, then the small letter. w = the picture word; s overrides the spoken "A is for apple".
+letters:[
+{id:"a",e:"🍎",en:"A a",w:"apple"},{id:"b",e:"⚽",en:"B b",w:"ball"},
+{id:"c",e:"🐱",en:"C c",w:"cat"},{id:"d",e:"🐶",en:"D d",w:"dog"},
+{id:"e",e:"🥚",en:"E e",w:"egg"},{id:"f",e:"🐟",en:"F f",w:"fish"},
+{id:"g",e:"🍇",en:"G g",w:"grapes"},{id:"h",e:"🎩",en:"H h",w:"hat"},
+{id:"i",e:"🍦",en:"I i",w:"ice cream"},{id:"j",e:"🧃",en:"J j",w:"juice"},
+{id:"k",e:"🪁",en:"K k",w:"kite"},{id:"l",e:"🦁",en:"L l",w:"lion"},
+{id:"m",e:"🌙",en:"M m",w:"moon"},{id:"n",e:"👃",en:"N n",w:"nose"},
+{id:"o",e:"🍊",en:"O o",w:"orange"},{id:"p",e:"🐷",en:"P p",w:"pig"},
+{id:"q",e:"👸",en:"Q q",w:"queen"},{id:"r",e:"🐰",en:"R r",w:"rabbit"},
+{id:"s",e:"☀️",en:"S s",w:"sun"},{id:"t",e:"🌳",en:"T t",w:"tree"},
+{id:"u",e:"☂️",en:"U u",w:"umbrella"},{id:"v",e:"🚐",en:"V v",w:"van"},
+{id:"w",e:"🍉",en:"W w",w:"watermelon"},{id:"x",e:"🦊",en:"X x",w:"fox",s:"X, as in fox"},
+{id:"y",e:"🪀",en:"Y y",w:"yo-yo"},{id:"z",e:"🦓",en:"Z z",w:"zebra"}]
 };
 const $=s=>document.querySelector(s);
 const board=$('#board');
@@ -168,6 +184,7 @@ const key=()=>cat==='shapes'?`shapes:${item().id}`:`${cat}:${item().id}:${lang}`
 const items=()=>D[cat];
 const item=()=>items()[idx];
 const label=(it,l)=>it[l];
+const letterPhrase=it=>it.s||`${it.id.toUpperCase()} is for ${it.w}`;
 
 /* sound */
 let ac=null;
@@ -187,7 +204,7 @@ function renderChrome(){
   document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   const it=item();
   $('#pic').textContent=it.e;
-  const rows=[['en',it.en,''],['zh',it.zh,it.py],['my',it.my,'']];
+  const rows=cat==='letters'?[['en',it.en,it.w]]:[['en',it.en,''],['zh',it.zh,it.py],['my',it.my,'']];
   const names=$('#names');names.innerHTML='';
   rows.forEach(([l,t,sub])=>{const d=document.createElement('div');if(l==='my')d.className='my';if(l===lang)d.classList.add('on');d.textContent=t;if(sub){const s=document.createElement('small');s.textContent=sub;d.append(s)}names.append(d)});
   const strip=$('#strip');strip.innerHTML='';
@@ -204,8 +221,24 @@ function setupBoard(){
   teardown();
   const it=item();
   if(cat==='shapes')canvasMode({kind:'shape',path:it.p});
-  else if(lang==='zh')hanziMode([...it.zh]);
-  else canvasMode({kind:'text',text:lang==='en'?it.en:it.my,font:lang==='en'?'Andika':'Noto Sans Myanmar'});
+  else if(lang==='zh')strokeMode(zhLesson(it));
+  else if(lang==='en')strokeMode(enLesson(it));
+  else canvasMode({kind:'text',text:it.my,font:'Noto Sans Myanmar'});
+}
+
+/* Direction arrow for a shape: the first stretch of its path (200x200 units), from just past the
+   start dot, as points plus the heading at the tip. Measured with an SVG path in the page because
+   Safari can't measure a detached one. */
+function pathArrow(d){
+  try{
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    svg.setAttribute('style','position:absolute;width:0;height:0;visibility:hidden');p.setAttribute('d',d);svg.append(p);document.body.append(svg);
+    const len=p.getTotalLength(),a=16,b=Math.min(a+50,len*.35),pts=[];
+    for(let k=0;k<=10;k++){const q=p.getPointAtLength(a+(b-a)*k/10);pts.push([q.x,q.y])}
+    svg.remove();
+    const [x0,y0]=pts[pts.length-2],[x1,y1]=pts[pts.length-1];
+    return b>a?{pts,angle:Math.atan2(y1-y0,x1-x0)}:null;
+  }catch(e){return null}
 }
 
 /* canvas tracing: coverage scoring */
@@ -235,9 +268,14 @@ async function canvasMode(spec){
   }else{
     const s=Math.min(w,h)*.8/200,ox=(w-200*s)/2,oy=(h-200*s)/2,band=22,p=new Path2D(spec.path);
     const mm=spec.path.match(/M\s*([\d.]+)[ ,]+([\d.]+)/);start=[+mm[1],+mm[2]];
+    const dir=pathArrow(spec.path);
     brush=band*s;
     draw=(c,mode)=>{c.save();c.translate(ox,oy);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
       if(mode==='guide'){c.strokeStyle='#dfe6fb';c.lineWidth=band;c.stroke(p);c.setLineDash([6,7]);c.strokeStyle='#8fa2e0';c.lineWidth=2/ (s>1?1:s);c.stroke(p);c.setLineDash([]);
+        if(dir){c.strokeStyle='#2bb673';c.fillStyle='#2bb673';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';c.setLineDash([7,6]);
+          c.beginPath();dir.pts.forEach((p,k)=>k?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([]);
+          const [x,y]=dir.pts[dir.pts.length-1],a=dir.angle;c.beginPath();c.moveTo(x+Math.cos(a)*9,y+Math.sin(a)*9);
+          c.lineTo(x+Math.cos(a+2.4)*9,y+Math.sin(a+2.4)*9);c.lineTo(x+Math.cos(a-2.4)*9,y+Math.sin(a-2.4)*9);c.closePath();c.fill()}
         c.fillStyle='#2bb673';c.beginPath();c.arc(start[0],start[1],9,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(start[0],start[1],3.5,0,7);c.fill()}
       else{c.strokeStyle='#000';c.lineWidth=mode==='tol'?band*2.6:band*.8;c.stroke(p)}
       c.restore()};
@@ -313,26 +351,73 @@ function say(text,code='zh-CN',rate=.85){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-/* Chinese: Hanzi Writer stroke order, with spoken stroke names */
-function hanziMode(chars){
-  const my=token,w=board.clientWidth,h=board.clientHeight,size=Math.floor(Math.min(w,h-40)*.9);
+/* Stroke lessons (Chinese and English): Hanzi Writer demo then quiz, one character or letter at a time.
+   Chinese data: data/<hex>.json, stroke names from SN. English: data/latin.json, made by
+   tools/make-letters.mjs, with a spoken direction per stroke ("down", "around"). */
+let latinP=null;
+const latin=()=>latinP||(latinP=fetch('data/latin.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).catch(e=>{latinP=null;throw e}));
+function zhLesson(it){
+  return{chars:[...it.zh],code:'zh-CN',rate:.85,unit:'Character',grid:'mi',word:it.zh,
+    names:ch=>SN[ch].split(' '),sub:n=>py(n)+' · ',spoken:ch=>ch,
+    loader:(ch,ok,err)=>fetch(`data/${ch.codePointAt(0).toString(16)}.json`).then(r=>r.json()).then(ok).catch(err)};
+}
+function enLesson(it){
+  const letters=cat==='letters';
+  const chars=letters?[it.id.toUpperCase(),it.id]:[...it.en].filter(c=>/[A-Za-z]/.test(c));
+  let L=null;
+  return{chars,code:'en-US',rate:.9,unit:'Letter',grid:'lines',
+    word:letters?letterPhrase(it):it.en,
+    names:ch=>L[ch].says,sub:()=>'',
+    spoken:ch=>letters?(ch===ch.toUpperCase()?'capital ':'small ')+ch.toUpperCase():ch.toUpperCase(),
+    loader:(ch,ok,err)=>latin().then(d=>{L=d;ok(d[ch])}).catch(err)};
+}
+const GRIDS={
+  mi:()=>`<svg class="grid" viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99" fill="none" stroke="#e7b9ae" stroke-width="1"/><path d="M0 50H100M50 0V100M0 0L100 100M100 0L0 100" stroke="#f0d3cc" stroke-width=".6" stroke-dasharray="2 2"/></svg>`,
+  // Four-line handwriting guide, in the 1024 box make-letters.mjs uses; pad matches Hanzi Writer's padding.
+  lines:pad=>`<svg class="grid" viewBox="${-pad} ${-pad} ${1024+2*pad} ${1024+2*pad}"><g stroke-linecap="round">
+    <path d="M0 140H1024" stroke="#c9d3f0" stroke-width="6"/><path d="M0 440H1024" stroke="#c9d3f0" stroke-width="5" stroke-dasharray="22 18"/>
+    <path d="M0 760H1024" stroke="#e7b9ae" stroke-width="8"/><path d="M0 960H1024" stroke="#e3e7f3" stroke-width="5"/></g></svg>`
+};
+function strokeMode(L){
+  const my=token,w=board.clientWidth,h=board.clientHeight,size=Math.floor(Math.min(w,h-40)*.9),padding=size*.06;
+  const chars=L.chars;
   const wrap=document.createElement('div');wrap.className='hz';wrap.style.width=wrap.style.height=size+'px';
-  wrap.innerHTML=`<svg class="grid" width="${size}" height="${size}" viewBox="0 0 100 100"><rect x=".5" y=".5" width="99" height="99" fill="none" stroke="#e7b9ae" stroke-width="1"/><path d="M0 50H100M50 0V100M0 0L100 100M100 0L0 100" stroke="#f0d3cc" stroke-width=".6" stroke-dasharray="2 2"/></svg><div></div>`;
+  const aid='ah'+my;
+  wrap.innerHTML=GRIDS[L.grid](padding/(size-2*padding)*1024)+'<div></div>'+
+    `<svg class="arrow" width="${size}" height="${size}"><defs><marker id="${aid}" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2bb673"/></marker></defs>`+
+    `<path fill="none" stroke="#2bb673" stroke-width="${Math.max(4,size*.014)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${size*.03} ${size*.025}" marker-end="url(#${aid})" opacity="0"/>`+
+    `<circle r="${Math.max(7,size*.022)}" fill="#2bb673" stroke="#fff" stroke-width="${Math.max(2,size*.006)}" opacity="0"/></svg>`;
   board.append(wrap);overlays();
   board.insertAdjacentHTML('beforeend','<div class="sname" id="sname"><b></b><span></span></div>');
-  const target=wrap.lastElementChild,status=$('#status'),meter=$('#meter'),sname=$('#sname');
+  const target=wrap.children[1],status=$('#status'),meter=$('#meter'),sname=$('#sname');
+  const arrowLine=wrap.querySelector('svg.arrow>path'),arrowDot=wrap.querySelector('svg.arrow>circle');
   $('#watch').hidden=false;
-  let ci=0,total=0,run=0;
-  const names=()=>SN[chars[ci]].split(' ');
-  const pre=()=>chars.length>1?`Character ${ci+1} of ${chars.length} · `:'';
-  const showName=(n,i,all)=>{sname.firstChild.textContent=n;sname.lastChild.textContent=`${py(n)} · stroke ${i+1} of ${all}`;sname.classList.add('show')};
-  const loader=(ch,ok,err)=>fetch(`data/${ch.codePointAt(0).toString(16)}.json`).then(r=>r.json()).then(ok).catch(err);
+  let ci=0,total=0,run=0,charData=null;
+  const speak=t=>say(t,L.code,L.rate);
+  // Direction arrow along stroke i's centreline (Hanzi Writer box: x 0..1024, y -124..900, y up).
+  const toPx=p=>[padding+p.x/1024*(size-2*padding),padding+(900-p.y)/1024*(size-2*padding)];
+  function arrow(i){
+    const st=charData&&charData.strokes[i];
+    if(!st){arrowLine.setAttribute('opacity',0);arrowDot.setAttribute('opacity',0);return}
+    const pts=st.points.map(toPx);
+    const seg=[0];for(let k=1;k<pts.length;k++)seg.push(seg[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+    const len=seg[seg.length-1],at=d=>{let k=1;while(k<pts.length-1&&seg[k]<d)k++;const t=(d-seg[k-1])/((seg[k]-seg[k-1])||1);return[pts[k-1][0]+(pts[k][0]-pts[k-1][0])*t,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*t]};
+    arrowDot.setAttribute('cx',pts[0][0]);arrowDot.setAttribute('cy',pts[0][1]);arrowDot.setAttribute('opacity',1);
+    if(len<size*.08){arrowLine.setAttribute('opacity',0);return} // a dot: the start mark is enough
+    const a=Math.min(len*.12,size*.04),b=len-Math.min(len*.1,size*.035),n=Math.max(2,Math.ceil((b-a)/(size*.01)));
+    arrowLine.setAttribute('d','M'+Array.from({length:n+1},(_,k)=>at(a+(b-a)*k/n).map(v=>v.toFixed(1)).join(' ')).join('L'));
+    arrowLine.setAttribute('opacity',.9);
+  }
+  const names=()=>L.names(chars[ci]);
+  const pre=()=>chars.length>1?`${L.unit} ${ci+1} of ${chars.length} · `:'';
+  const showName=(n,i,all)=>{sname.firstChild.textContent=n;sname.lastChild.textContent=`${L.sub(n)}stroke ${i+1} of ${all}`;sname.classList.add('show')};
   function startChar(){
     if(my!==token)return;
     target.innerHTML='';
-    writer=HanziWriter.create(target,chars[ci],{width:size,height:size,padding:size*.06,showOutline:true,showCharacter:false,
+    writer=HanziWriter.create(target,chars[ci],{width:size,height:size,padding,showOutline:true,showCharacter:false,
       strokeColor:'#2747b8',outlineColor:'#d9e1f7',drawingColor:'#ff5a3c',drawingWidth:Math.max(16,size*.045),highlightColor:'#ffc93c',
-      strokeAnimationSpeed:.8,charDataLoader:loader});
+      strokeAnimationSpeed:.8,charDataLoader:L.loader,
+      onLoadCharDataError:()=>{if(my===token)status.textContent='Could not load the strokes for '+chars[ci]}});
     meter.style.width=(ci/chars.length*100)+'%';
     demo(ci===0);
   }
@@ -341,13 +426,15 @@ function hanziMode(chars){
     if(!writer)return;try{writer.cancelQuiz()}catch(e){}
     writer.hideCharacter({duration:0});
     status.textContent=pre()+'Watch and listen';
-    if(sayWord&&chars.length>1){await say(chars.join(''));if(!ok())return;await wait(200)}
-    await say(chars[ci]);if(!ok())return;
+    arrow(-1);
+    try{charData=await writer.getCharacterData()}catch(e){return}if(!ok())return;
+    if(sayWord&&chars.length>1){await speak(L.word);if(!ok())return;await wait(200)}
+    await speak(L.spoken(chars[ci]));if(!ok())return;
     const n=names();
     for(let i=0;i<n.length;i++){
       showName(n[i],i,n.length);
       const anim=new Promise(res=>writer.animateStroke(i,{onComplete:res}));
-      await Promise.all([say(n[i]),anim]);if(!ok())return;
+      await Promise.all([speak(n[i]),anim]);if(!ok())return;
       await wait(250);if(!ok())return;
     }
     await wait(500);if(!ok())return;
@@ -357,12 +444,12 @@ function hanziMode(chars){
   function quiz(){
     if(my!==token||!writer)return;
     const n=names();
-    status.textContent=pre()+'Your turn';showName(n[0],0,n.length);
+    status.textContent=pre()+'Your turn';showName(n[0],0,n.length);arrow(0);
     writer.quiz({showHintAfterMisses:1,leniency:1.5,
       onCorrectStroke:d=>{tick();const k=d.strokeNum+1,all=n.length;meter.style.width=((ci+k/all)/chars.length*100)+'%';
-        if(d.strokesRemaining>0){showName(n[k],k,all)}else sname.classList.remove('show')},
-      onMistake:d=>{if(d.mistakesOnStroke===1){tip('Try the glowing stroke');say(n[d.strokeNum])}},
-      onComplete:d=>{total+=d.totalMistakes;ci++;if(ci<chars.length)setTimeout(startChar,700);else{say(chars.join(''));complete(total<=1?3:total<=4?2:1)}}});
+        if(d.strokesRemaining>0){showName(n[k],k,all);arrow(k)}else{sname.classList.remove('show');arrow(-1)}},
+      onMistake:d=>{if(d.mistakesOnStroke===1){tip('Try the glowing stroke');speak(n[d.strokeNum])}},
+      onComplete:d=>{total+=d.totalMistakes;ci++;if(ci<chars.length)setTimeout(startChar,700);else{speak(L.word);complete(total<=1?3:total<=4?2:1)}}});
   }
   watchFn=()=>{speechSynthesis?.cancel?.();demo(true)};
   clearFn=()=>{if(!writer)return;run++;try{writer.cancelQuiz()}catch(e){}speechSynthesis?.cancel?.();ci=0;total=0;startChar()};
@@ -391,8 +478,9 @@ vb.onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('tracer.voice',voiceOn
   if(voiceOn){const v=window.speechSynthesis&&bestVoice({en:'en-US',zh:'zh-CN',my:'my-MM'}[lang]);const id=v?v.name+' '+(v.voiceURI||''):'',q=/premium/i.test(id)?' (Premium)':/enhanced/i.test(id)?' (Enhanced)':'';
     tip(v?`Voice: ${v.name}${v.name.includes('(')?'':q}`:'Using the default voice')}};
 let unlocked=false;document.addEventListener('pointerdown',()=>{if(unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}},true);
-document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;render()});
-document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
+// Letters is English only: picking it switches to English, and picking another language leaves it.
+document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;idx=0;if(cat==='letters')lang='en';render()});
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;if(cat==='letters'&&lang!=='en'){cat='words';idx=0}render()});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 /* Recorded clips: audio/<lang>/<id>.mp3, made by tools/make-audio.mjs. Burmese has no usable device
    voice, so it plays a clip and falls back to speechSynthesis only if the clip is missing.
@@ -418,7 +506,7 @@ $('#say').onclick=async()=>{
   const it=item(),code={en:'en-US',zh:'zh-CN',my:'my-MM'}[lang];
   if(CLIPS[lang]){try{speechSynthesis.cancel()}catch(e){}if(await playClip(lang,it.id))return}
   try{const vs=speechSynthesis.getVoices();if(lang==='my'&&vs.length&&!vs.some(v=>v.lang.startsWith('my'))){tip('No Burmese voice on this device');return}
-    speechSynthesis.cancel();speechSynthesis.speak(utter(it[lang],code,.9))}catch(e){tip('Speech is not available here')}
+    speechSynthesis.cancel();speechSynthesis.speak(utter(cat==='letters'?letterPhrase(it):it[lang],code,.9))}catch(e){tip('Speech is not available here')}
 };
 let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(setupBoard,250)});
 render();
