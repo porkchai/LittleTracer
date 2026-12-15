@@ -211,7 +211,8 @@ const letterPhrase=it=>it.s||`${it.id.toUpperCase()} is for ${it.w}`;
 /* sound */
 let ac=null;
 // iOS leaves the context 'interrupted' (not 'suspended') after the app is backgrounded, and may close it.
-function audio(){try{if(!ac||ac.state==='closed')ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch(e){}}
+// A context iOS refuses to resume (e.g. while speech holds the audio) is dropped and rebuilt on the next tap.
+function audio(){try{if(!ac||ac.state==='closed')ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running'){const c=ac;c.resume().catch(()=>{if(ac===c){try{c.close()}catch(e){}ac=null}})}}catch(e){}}
 function tone(f,t0,d,v=.18){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)}
 const tick=()=>tone(880,0,.12,.12);
 const fanfare=()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.3))};
@@ -236,7 +237,7 @@ function renderChrome(){
   strip.children[idx]?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
 }
 
-function render(){renderChrome();setupBoard()}
+function render(){renderChrome();setupBoard();if(cat!=='letters')prepareClip(lang,item().id)}
 
 function teardown(){token++;if(cleanup){cleanup();cleanup=null}writer=null;board.innerHTML='';$('#watch').hidden=true}
 function overlays(){board.insertAdjacentHTML('beforeend','<div class="status" id="status"></div><div class="meter"><i id="meter"></i></div><div class="tip"></div>')}
@@ -537,8 +538,23 @@ document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.data
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 /* Recorded clips: audio/<lang>/<id>.mp3, made by tools/make-audio.mjs. Burmese has no usable device
    voice, so it plays a clip and falls back to speechSynthesis only if the clip is missing.
-   Played through Web Audio: iOS Safari won't play <audio> served by a service worker (no Range support). */
-const CLIPS={my:true},clipBuf={};let clipSrc=null;
+   Main path: an <audio> element playing a blob: URL. On iOS, device speech interrupts the Web Audio
+   context and it can stay silent afterwards; a media element doesn't. The blob is fetched when the
+   word appears (prepareClip) so play() runs inside the tap, as iOS requires; blob: URLs also avoid
+   the service worker, which iOS needs Range responses from for media. Web Audio is the fallback. */
+const CLIPS={my:true},clipBuf={},clipUrl={},clipReady={};let clipSrc=null,clipEl=null;
+function prepareClip(l,id){
+  const k=`${l}/${id}`;
+  if(!CLIPS[l]||clipUrl[k])return;
+  clipUrl[k]=fetch(`audio/${k}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+    .then(b=>clipReady[k]=URL.createObjectURL(b)).catch(()=>{delete clipUrl[k]});
+}
+function playEl(url){
+  clipEl=clipEl||new Audio();
+  try{clipEl.pause()}catch(e){}
+  clipEl.src=url;clipEl.currentTime=0;
+  return clipEl.play();
+}
 try{navigator.audioSession.type='playback'}catch(e){} // iOS: play even when the device is muted
 async function playClip(l,id){
   audio();if(!ac)return false;
@@ -551,13 +567,20 @@ async function playClip(l,id){
       clipBuf[k]={buf,lead:Math.max(0,i/buf.sampleRate-.04)};
     }
     try{clipSrc&&clipSrc.stop()}catch(e){}
+    if(ac.state!=='running')return false; // frozen context: let the caller fall back
     const c=clipBuf[k],s=ac.createBufferSource();s.buffer=c.buf;s.connect(ac.destination);s.start(0,c.lead);clipSrc=s;
     return true;
   }catch(e){return false}
 }
 $('#say').onclick=async()=>{
   const it=item(),code={en:'en-US',zh:'zh-CN',my:'my-MM'}[lang];
-  if(CLIPS[lang]){try{speechSynthesis.cancel()}catch(e){}if(await playClip(lang,it.id))return}
+  if(CLIPS[lang]){
+    try{speechSynthesis.cancel()}catch(e){}
+    const url=clipReady[`${lang}/${it.id}`];
+    if(url){try{await playEl(url);return}catch(e){}} // play() is called before any await: still inside the tap
+    else prepareClip(lang,it.id);
+    if(await playClip(lang,it.id))return;
+  }
   try{const vs=speechSynthesis.getVoices();if(lang==='my'&&vs.length&&!vs.some(v=>v.lang.startsWith('my'))){tip('No Burmese voice on this device');return}
     speechSynthesis.cancel();speechSynthesis.speak(utter(cat==='letters'?letterPhrase(it):it[lang],code,.9))}catch(e){tip('Speech is not available here')}
 };

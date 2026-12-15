@@ -56,8 +56,11 @@ async function synth(text, rate, format = 'audio-24khz-48kbitrate-mono-mp3') {
   // The portal's "Endpoint" (…api.cognitive.microsoft.com) is not the text-to-speech host, so
   // AZURE_SPEECH_ENDPOINT is ignored. TTS_TEST_ENDPOINT exists only to point at a local mock server.
   const endpoint = (process.env.TTS_TEST_ENDPOINT || `https://${region}.tts.speech.microsoft.com`).replace(/\/+$/, '');
-  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="${LOCALES[lang]}">` +
-    `<voice name="${xml(voice)}"><prosody rate="${rate >= 0 ? '+' : ''}${rate}%">${xml(text)}</prosody></voice></speak>`;
+  // mstts:silence trims Azure's default padding (about 0.2 s before the word, 1.2 s after), so a clip
+  // starts on tap without the app having to skip silence.
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${LOCALES[lang]}">` +
+    `<voice name="${xml(voice)}"><mstts:silence type="Leading-exact" value="40ms"/><mstts:silence type="Tailing-exact" value="150ms"/>` +
+    `<prosody rate="${rate >= 0 ? '+' : ''}${rate}%">${xml(text)}</prosody></voice></speak>`;
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`${endpoint}/cognitiveservices/v1`, {
       method: 'POST',

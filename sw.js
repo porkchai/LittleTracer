@@ -1,7 +1,7 @@
 // Offline support. Bump VERSION whenever you change the list below (make-audio.mjs does it for audio).
 // Other edits reach the iPad on their own: files are served from the cache
 // and refreshed in the background, so a change shows on the next launch.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'tracer-' + VERSION;
 const FILES = [
   './',
