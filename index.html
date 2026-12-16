@@ -239,7 +239,7 @@ function renderChrome(){
 
 function render(){renderChrome();setupBoard();if(cat!=='letters')prepareClip(lang,item().id)}
 
-function teardown(){token++;if(cleanup){cleanup();cleanup=null}writer=null;board.innerHTML='';$('#watch').hidden=true}
+function teardown(){stopAuto();token++;if(cleanup){cleanup();cleanup=null}writer=null;board.innerHTML='';$('#watch').hidden=true}
 function overlays(){board.insertAdjacentHTML('beforeend','<div class="status" id="status"></div><div class="meter"><i id="meter"></i></div><div class="tip"></div>')}
 
 function setupBoard(){
@@ -510,6 +510,15 @@ function complete(n){
   $('#yayText').textContent=['Good try!','Nice work!','Great job!'][n-1];
   $('#yay').classList.add('show');
   renderChrome();
+  autoNext();
+}
+// After a finished trace, move on by itself after 3 s; the Next button counts down. Any navigation (teardown) or Again stops it.
+let autoT=null;
+const nextBtn=()=>$('#yayNext');
+function stopAuto(){clearInterval(autoT);autoT=null;nextBtn().textContent='Next ▶'}
+function autoNext(){
+  stopAuto();let left=3;nextBtn().textContent=`Next ▶ ${left}`;
+  autoT=setInterval(()=>{left--;if(left>0){nextBtn().textContent=`Next ▶ ${left}`;return}stopAuto();$('#yay').classList.remove('show');go(1)},1000);
 }
 const go=d=>{
   const n=items().length;
@@ -517,8 +526,8 @@ const go=d=>{
   else idx=(idx+d+n)%n;
   render();
 };
-$('#yayNext').onclick=()=>{$('#yay').classList.remove('show');go(1)};
-$('#again').onclick=()=>{$('#yay').classList.remove('show');setupBoard()};
+$('#yayNext').onclick=()=>{stopAuto();$('#yay').classList.remove('show');go(1)};
+$('#again').onclick=()=>{stopAuto();$('#yay').classList.remove('show');setupBoard()};
 $('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
 $('#clear').onclick=()=>clearFn();
 $('#watch').onclick=()=>watchFn();

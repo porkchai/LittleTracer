@@ -43,6 +43,7 @@ The app makes no cross-origin requests; everything is served from this folder.
   - If you change a Burmese word in `D`, rerun `node tools/make-audio.mjs --only <id> --force`.
 - **Palm rejection:** after the first Pencil event, touch input is ignored on the canvas.
 - **Progress:** finished items are saved in localStorage key `tracer.done`, and stars are based on mistakes.
+- **Auto-advance:** after a finished trace the reward card counts down on its Next button (3, 2, 1) and moves to the next item after 3 s (`autoNext`). Again, Next, or any navigation (`teardown` calls `stopAuto`) cancels it.
 - **Offline:** `sw.js` uses stale-while-revalidate, revalidating with `cache: 'no-cache'` to skip GitHub Pages' 10-minute HTTP cache. After a deploy, the first online load still shows the old version and refreshes the cache; the next load shows the new one. An iPad Home Screen app may resume rather than reload, so swipe it closed to force a fresh load. When you add, remove or rename a file, update `FILES` in `sw.js` and bump `VERSION`.
 - **iPad Home Screen:** `viewport-fit=cover` with a translucent status bar, so the header and the bottom strip pad themselves with `env(safe-area-inset-*)`.
 
